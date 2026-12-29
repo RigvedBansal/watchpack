@@ -5,6 +5,19 @@ const path = require("path");
 const Watchpack = require("../lib");
 
 describe("Watchpack unit", () => {
+	it("should ignore the same path on repeated checks with stateful regexps", () => {
+		for (const pattern of [/cache/g, /cache/y]) {
+			pattern.lastIndex = 2;
+			for (const ignored of [pattern, [pattern]]) {
+				const w = new Watchpack({ ignored });
+				expect(w.watcherOptions.ignored("cache/file")).toBe(true);
+				expect(w.watcherOptions.ignored("cache/file")).toBe(true);
+				expect(pattern.lastIndex).toBe(2);
+				w.close();
+			}
+		}
+	});
+
 	it("should throw when ignored is an invalid value (number)", () => {
 		expect(
 			() =>
